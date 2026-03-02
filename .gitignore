@@ -205,3 +205,21 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# LLM Fine-Tuning Pipeline specific
+output/
+eval_results/
+export_output/
+merged_model/
+gguf_output/
+data/
+*.gguf
+wandb/
+mlruns/
+
+# Model weights and checkpoints
+*.bin
+*.safetensors
+*.pt
+*.pth
+checkpoint-*/

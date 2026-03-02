@@ -1,0 +1,3 @@
+# Quick-start recipe: Llama 4 8B QLoRA
+# Symlink to configs/recipes/llama4-8b-qlora.yaml
+base_config: ../configs/recipes/llama4-8b-qlora.yaml

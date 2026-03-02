@@ -1,0 +1,15 @@
+# Quick evaluation config for smoke testing
+# Runs a small subset of samples for fast iteration
+
+model_path: ./output/llama4-8b-qlora
+output_dir: ./eval_results/quick
+
+tasks:
+  - hellaswag
+  - arc_easy
+
+num_fewshot: 0
+batch_size: auto
+device: cuda
+trust_remote_code: true
+limit: 100

@@ -1,0 +1,85 @@
+# Qwen 3.1 8B LoRA Fine-Tuning Recipe
+# Requires ~30GB VRAM (A100 40GB, 2x RTX 3090)
+
+run_name: qwen3-8b-lora
+output_dir: ./output/qwen3-8b-lora
+
+model:
+  name_or_path: Qwen/Qwen3-8B
+  method: sft
+  peft_method: lora
+  torch_dtype: bfloat16
+  attn_implementation: flash_attention_2
+  trust_remote_code: true
+  gradient_checkpointing: true
+
+  lora:
+    r: 32
+    lora_alpha: 64
+    lora_dropout: 0.05
+    target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+      - gate_proj
+      - up_proj
+      - down_proj
+    bias: none
+
+dataset:
+  path: Open-Orca/OpenOrca
+  source: huggingface
+  split: train
+  format: sharegpt
+  text_field: text
+  max_samples: 50000
+  test_size: 0.02
+  seed: 42
+  validation:
+    enabled: true
+    required_fields: []
+    max_token_length: 4096
+
+training:
+  num_train_epochs: 2
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 8
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  lr_scheduler_type: cosine
+  max_seq_length: 4096
+  packing: true
+  group_by_length: false
+
+  bf16: true
+  fp16: false
+  optim: adamw_torch
+  seed: 42
+
+  logging_steps: 10
+  save_steps: 500
+  save_total_limit: 3
+  eval_strategy: steps
+  eval_steps: 500
+  save_best_model: true
+  metric_for_best_model: eval_loss
+
+  dataloader_num_workers: 4
+  gradient_checkpointing: true
+
+tracking:
+  wandb:
+    enabled: false
+    project: llm-finetuning
+    tags:
+      - qwen3
+      - lora
+  tensorboard:
+    enabled: false
+
+logging:
+  level: INFO
+  log_file: ./output/qwen3-8b-lora/training.log

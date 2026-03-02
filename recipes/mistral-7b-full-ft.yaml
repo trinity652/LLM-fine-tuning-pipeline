@@ -1,0 +1,3 @@
+# Quick-start recipe: Mistral 7B Full Fine-Tuning
+# Symlink to configs/recipes/mistral-7b-full-ft.yaml
+base_config: ../configs/recipes/mistral-7b-full-ft.yaml
