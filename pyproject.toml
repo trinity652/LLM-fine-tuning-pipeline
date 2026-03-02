@@ -1,0 +1,115 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-finetuning-pipeline"
+version = "0.1.0"
+description = "A modular, config-driven LLM fine-tuning pipeline supporting LoRA, QLoRA, full fine-tuning, and preference alignment."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [
+    { name = "LLM Fine-Tuning Pipeline Contributors" },
+]
+keywords = ["llm", "fine-tuning", "lora", "qlora", "transformers", "pytorch", "mlops"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "torch>=2.5.0",
+    "transformers>=4.46.0",
+    "trl>=0.12.0",
+    "peft>=0.13.0",
+    "accelerate>=1.0.0",
+    "datasets>=3.0.0",
+    "bitsandbytes>=0.44.0",
+    "safetensors>=0.4.0",
+    "sentencepiece>=0.2.0",
+    "protobuf>=4.25.0",
+    "pyyaml>=6.0",
+    "rich>=13.0.0",
+    "typer>=0.12.0",
+    "wandb>=0.18.0",
+]
+
+[project.optional-dependencies]
+flash-attn = ["flash-attn>=2.6.0"]
+unsloth = ["unsloth>=2024.10"]
+deepspeed = ["deepspeed>=0.15.0"]
+vllm = ["vllm>=0.6.0"]
+mlflow = ["mlflow>=2.17.0"]
+eval = ["lm-eval>=0.4.0"]
+quantize = ["llama-cpp-python>=0.3.0"]
+all = [
+    "flash-attn>=2.6.0",
+    "deepspeed>=0.15.0",
+    "vllm>=0.6.0",
+    "mlflow>=2.17.0",
+    "lm-eval>=0.4.0",
+    "llama-cpp-python>=0.3.0",
+]
+dev = [
+    "ruff>=0.7.0",
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "pytest-mock>=3.14.0",
+    "mypy>=1.12.0",
+    "pre-commit>=4.0.0",
+]
+
+[project.scripts]
+finetune = "scripts.run_sft:main"
+finetune-dpo = "scripts.run_dpo:main"
+finetune-eval = "scripts.run_eval:main"
+finetune-export = "scripts.run_export:main"
+
+[project.urls]
+Homepage = "https://github.com/trinity652/LLM-fine-tuning-pipeline"
+Repository = "https://github.com/trinity652/LLM-fine-tuning-pipeline"
+Issues = "https://github.com/trinity652/LLM-fine-tuning-pipeline/issues"
+Documentation = "https://github.com/trinity652/LLM-fine-tuning-pipeline/tree/main/docs"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "TCH",  # flake8-type-checking
+]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "gpu: marks tests requiring GPU",
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true

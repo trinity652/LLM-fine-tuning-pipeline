@@ -1,0 +1,45 @@
+version: "3.8"
+
+services:
+  training:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: training
+    volumes:
+      - ./configs:/app/configs
+      - ./output:/app/output
+      - ./data:/app/data
+      - ${HF_HOME:-~/.cache/huggingface}:/root/.cache/huggingface
+    environment:
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-all}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    command: ["scripts/run_sft.py", "--config", "configs/recipes/llama4-8b-qlora.yaml"]
+
+  inference:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.inference
+    volumes:
+      - ./output:/app/output
+      - ${HF_HOME:-~/.cache/huggingface}:/root/.cache/huggingface
+    ports:
+      - "8000:8000"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: ["--model-path", "./output/llama4-8b-qlora", "--interactive"]

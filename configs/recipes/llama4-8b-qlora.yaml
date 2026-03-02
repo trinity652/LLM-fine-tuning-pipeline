@@ -1,0 +1,89 @@
+# Llama 4 8B QLoRA Fine-Tuning Recipe
+# Optimized for single 24GB GPU (RTX 3090/4090, A5000)
+
+run_name: llama4-8b-qlora
+output_dir: ./output/llama4-8b-qlora
+
+model:
+  name_or_path: meta-llama/Llama-4-Scout-8B
+  method: sft
+  peft_method: qlora
+  torch_dtype: bfloat16
+  attn_implementation: sdpa
+  trust_remote_code: true
+  gradient_checkpointing: true
+
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+      - gate_proj
+      - up_proj
+      - down_proj
+    bias: none
+    modules_to_save: null
+
+dataset:
+  path: yahma/alpaca-cleaned
+  source: huggingface
+  split: train
+  format: alpaca
+  text_field: text
+  max_samples: null
+  test_size: 0.05
+  seed: 42
+  validation:
+    enabled: true
+    required_fields:
+      - instruction
+      - output
+    max_token_length: 2048
+
+training:
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  lr_scheduler_type: cosine
+  max_seq_length: 2048
+  packing: false
+  group_by_length: true
+
+  bf16: true
+  fp16: false
+  optim: adamw_torch
+  seed: 42
+
+  logging_steps: 10
+  save_steps: 200
+  save_total_limit: 3
+  eval_strategy: steps
+  eval_steps: 200
+  save_best_model: true
+  metric_for_best_model: eval_loss
+
+  dataloader_num_workers: 4
+  remove_unused_columns: true
+  gradient_checkpointing: true
+
+tracking:
+  wandb:
+    enabled: false
+    project: llm-finetuning
+    tags:
+      - llama4
+      - qlora
+  tensorboard:
+    enabled: false
+
+logging:
+  level: INFO
+  log_file: ./output/llama4-8b-qlora/training.log

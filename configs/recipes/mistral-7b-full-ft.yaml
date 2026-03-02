@@ -1,0 +1,75 @@
+# Mistral 7B Full Fine-Tuning Recipe
+# Requires multi-GPU setup with DeepSpeed ZeRO-3 (4x A100 80GB recommended)
+
+run_name: mistral-7b-full-ft
+output_dir: ./output/mistral-7b-full-ft
+
+model:
+  name_or_path: mistralai/Mistral-7B-v0.3
+  method: sft
+  peft_method: none
+  torch_dtype: bfloat16
+  attn_implementation: flash_attention_2
+  trust_remote_code: false
+  gradient_checkpointing: true
+
+dataset:
+  path: HuggingFaceH4/ultrachat_200k
+  source: huggingface
+  split: train_sft
+  format: chatml
+  text_field: text
+  max_samples: 100000
+  test_size: 0.01
+  seed: 42
+  validation:
+    enabled: true
+    required_fields: []
+    max_token_length: 4096
+
+training:
+  num_train_epochs: 2
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 16
+  learning_rate: 2.0e-5
+  weight_decay: 0.1
+  warmup_ratio: 0.1
+  lr_scheduler_type: cosine
+  max_seq_length: 4096
+  packing: true
+  group_by_length: false
+
+  bf16: true
+  fp16: false
+  optim: adamw_torch
+  seed: 42
+
+  logging_steps: 5
+  save_steps: 500
+  save_total_limit: 2
+  eval_strategy: steps
+  eval_steps: 500
+  save_best_model: true
+  metric_for_best_model: eval_loss
+
+  dataloader_num_workers: 8
+  gradient_checkpointing: true
+
+  # DeepSpeed ZeRO-3 config
+  deepspeed: configs/accelerate_configs/deepspeed_zero3.json
+
+tracking:
+  wandb:
+    enabled: false
+    project: llm-finetuning
+    tags:
+      - mistral
+      - full-ft
+      - deepspeed
+  tensorboard:
+    enabled: false
+
+logging:
+  level: INFO
+  log_file: ./output/mistral-7b-full-ft/training.log
